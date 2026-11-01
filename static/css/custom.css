@@ -305,20 +305,6 @@ hr {
     z-index: -1;
 }
 
-/* Between the phone and ToC layouts, tufte.css gives the body a 12.5vw left
-   gutter and no right one, so the header ran to the window's edge with the
-   flag and theme buttons touching it. Mirror the left gutter, and stretch
-   the background band back out to the edge. */
-@media (min-width: 761px) and (max-width: 1439px) {
-    .site-header {
-        margin-right: 12.5vw;
-    }
-
-    .site-header::before {
-        right: -12.5vw;
-    }
-}
-
 .site-nav {
     display: flex;
     align-items: center;
@@ -513,6 +499,53 @@ tr:last-child td {
     height: 100%;
     border: none;
     border-radius: 6px;
+}
+
+/* Between the phone and ToC layouts, tufte.css gives the body a 12.5vw left
+   gutter and no right one, so the header ran to the window's edge with the
+   flag and theme buttons touching it. Mirror the left gutter, and stretch
+   the background band back out to the edge. */
+@media (min-width: 761px) and (max-width: 1439px) {
+    .site-header {
+        margin-right: 12.5vw;
+    }
+
+    .site-header::before {
+        right: -12.5vw;
+    }
+
+    /* The 75% text column only leaves room for the margin when the column
+       is capped at 1000px (1440px and up). Here the notes ran past the
+       window and got clipped, so the text drops to 58% and the notes take
+       26% of the column, ending near the header's right edge. */
+    section > p,
+    section > footer,
+    section > table,
+    blockquote p,
+    blockquote footer,
+    hr,
+    .dinkus,
+    .end-mark,
+    .post-list,
+    .graph-embed {
+        width: 58%;
+    }
+
+    figure {
+        max-width: 58%;
+    }
+
+    section > dl,
+    section > ol,
+    section > ul {
+        width: 53%;
+    }
+
+    .sidenote,
+    .marginnote {
+        width: 45%;
+        margin-right: -52%;
+    }
 }
 
 /* Responsive adjustments for mobile */

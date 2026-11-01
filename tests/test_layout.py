@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import threading
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
 
@@ -55,6 +56,18 @@ const [base, widths] = process.argv.slice(1).filter(a => a !== '--');
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     }));
+    await page.goto(`${base}/en/posts/layout.html`);
+    const m = out[out.length - 1];
+    Object.assign(m, await page.evaluate(() => {
+      const box = el => { const r = el.getBoundingClientRect(); return [r.left, r.right, r.width]; };
+      return {
+        textRight: Math.max(...[...document.querySelectorAll('article section > p')].map(p => box(p)[1])),
+        notes: [...document.querySelectorAll('.sidenote, .marginnote')].map(box),
+        blocks: [...document.querySelectorAll('article section > ul, article hr, .graph-embed, .end-mark')]
+          .map(el => [el.className || el.tagName, box(el)[1]]),
+        postOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    }));
     await page.close();
   }
   console.log(JSON.stringify(out));
@@ -63,15 +76,44 @@ const [base, widths] = process.argv.slice(1).filter(a => a !== '--');
 """
 
 
+LONG = "A sentence long enough to wrap across the text column several times over. " * 6
+
+LAYOUT_POST = f"""---
+title: Layout
+date: 2026-01-01
+excerpt: Sidenotes and margin notes.
+---
+
+{LONG}{{sn}}A sidenote with enough words in it to wrap onto a few lines.{{/sn}}
+
+{LONG}{{mn}}A margin note, also long enough to wrap onto a few lines.{{/mn}}
+
+{LONG}
+
+- A list item that is long enough to wrap onto a second line of the column.
+- Another item.
+
+---
+
+<div class="graph-embed"></div>
+
+{LONG}
+"""
+
+
 @pytest.fixture(scope="module")
 def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     out = tmp_path_factory.mktemp("site")
-    saved = build.OUTPUT_DIR, build.ROOT_DIR
-    build.OUTPUT_DIR, build.ROOT_DIR = out, out.parent  # ROOT_DIR only feeds log paths
+    posts = tmp_path_factory.mktemp("posts")
+    (posts / "en").mkdir()
+    (posts / "en" / "layout.md").write_text(LAYOUT_POST)
+    saved = build.OUTPUT_DIR, build.ROOT_DIR, build.POSTS_DIR
+    # ROOT_DIR only feeds log paths; the real templates, static and pages are used
+    build.OUTPUT_DIR, build.ROOT_DIR, build.POSTS_DIR = out, out.parent, posts
     try:
         assert build.build()
     finally:
-        build.OUTPUT_DIR, build.ROOT_DIR = saved
+        build.OUTPUT_DIR, build.ROOT_DIR, build.POSTS_DIR = saved
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, format: str, *args: object) -> None:
@@ -86,7 +128,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
 
 
 @pytest.fixture(scope="module")
-def measures(site: str) -> list[dict[str, float]]:
+def measures(site: str) -> list[dict[str, Any]]:
     assert NODE is not None
     proc = subprocess.run(
         [NODE, "-e", DRIVER, "--", site, json.dumps(WIDTHS)],
@@ -95,12 +137,12 @@ def measures(site: str) -> list[dict[str, float]]:
         timeout=120,
         check=True,
     )
-    result: list[dict[str, float]] = json.loads(proc.stdout.strip().splitlines()[-1])
+    result: list[dict[str, Any]] = json.loads(proc.stdout.strip().splitlines()[-1])
     return result
 
 
 @pytest.mark.parametrize("index", range(len(WIDTHS)), ids=[str(w) for w in WIDTHS])
-def test_header_keeps_a_right_gutter(measures: list[dict[str, float]], index: int) -> None:
+def test_header_keeps_a_right_gutter(measures: list[dict[str, Any]], index: int) -> None:
     m = measures[index]
     gutter = m["vw"] - m["toggleRight"]
     assert gutter >= max(16, 0.05 * m["vw"]), m
@@ -108,7 +150,31 @@ def test_header_keeps_a_right_gutter(measures: list[dict[str, float]], index: in
 
 
 @pytest.mark.parametrize("index", range(len(WIDTHS)), ids=[str(w) for w in WIDTHS])
-def test_header_band_still_reaches_the_edge(measures: list[dict[str, float]], index: int) -> None:
+def test_header_band_still_reaches_the_edge(measures: list[dict[str, Any]], index: int) -> None:
     m = measures[index]
     assert m["bandRight"] >= m["vw"] - 1, m
     assert m["overflow"] <= 0, m
+
+
+@pytest.mark.parametrize("index", range(len(WIDTHS)), ids=[str(w) for w in WIDTHS])
+def test_sidenotes_fit_beside_the_text(measures: list[dict[str, Any]], index: int) -> None:
+    """Notes sit in the margin, clear of the text and inside the window."""
+    m = measures[index]
+    assert m["postOverflow"] <= 0, m
+    notes = [n for n in m["notes"] if n[2] > 0]  # on phones they are hidden until tapped
+    if m["vw"] <= 760:
+        return
+    assert len(notes) == 2, m
+    for left, right, width in notes:
+        assert left >= m["textRight"] + 8, m
+        assert right <= m["vw"] - 16, m
+        assert width >= 150, m
+
+
+@pytest.mark.parametrize("index", range(len(WIDTHS)), ids=[str(w) for w in WIDTHS])
+def test_blocks_stay_in_the_text_column(measures: list[dict[str, Any]], index: int) -> None:
+    """Lists, rules, embeds and the end mark don't run into the notes' margin."""
+    m = measures[index]
+    assert len(m["blocks"]) == 4, m
+    for name, right in m["blocks"]:
+        assert right <= m["textRight"] + 3, (name, m)  # the embed adds a 1px border
