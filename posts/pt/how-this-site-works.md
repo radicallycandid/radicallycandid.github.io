@@ -63,11 +63,11 @@ Por baixo dos panos, elas são uma extensão do Python-Markdown: um padrão inli
 
 Em vez de puxar Jinja2 ou Mako, o gerador usa um motor de templates caseiro. Ele suporta duas coisas:
 
-**Variáveis**: `{{title}}` é substituído pelo valor de um dicionário de contexto.
+**Variáveis**: `{{title}}` é substituído pelo valor de um dicionário de contexto, com escape de HTML. `{{{body}}}`, com três chaves, insere o valor como está, para o que já é HTML (o corpo do post, o sumário).
 
 **Blocos**: `{{#key}}...{{/key}}` funciona tanto como condicional (renderiza a seção se `key` for verdadeiro) quanto como loop (se `key` for uma lista, renderiza o conteúdo interno uma vez por item).
 
-Essa é a API inteira. Quatro templates definem o site: `base.html` (30 linhas, a estrutura do site com header, nav e meta tags), `post.html` (19 linhas), `page.html` (15 linhas) e `index.html` (20 linhas). A renderização tem duas passagens: o template de conteúdo roda primeiro (ex: `post.html` preenche título, data e corpo), depois o resultado é envolvido pelo `base.html`.{mn}O trade-off é real: não tem escape de HTML, não tem aninhamento de blocos do mesmo tipo. Ambos são aceitáveis aqui porque todo o conteúdo é controlado pelo autor e nenhum template de fato aninha blocos. A renderização é feita numa passada só, então um `{{` dentro do corpo de um post nunca vira placeholder, e um placeholder que falta no contexto interrompe o build em vez de sair em branco.{/mn}
+Essa é a API inteira. Quatro templates definem o site: `base.html` (31 linhas, a estrutura do site com header, nav e meta tags), `post.html` (19 linhas), `page.html` (15 linhas) e `index.html` (20 linhas). A renderização tem duas passagens: o template de conteúdo roda primeiro (ex: `post.html` preenche título, data e corpo), depois o resultado é envolvido pelo `base.html`.{mn}O trade-off é real: não tem aninhamento de blocos do mesmo tipo. Tudo bem aqui, porque nenhum template de fato aninha blocos. O escape é o padrão porque um excerpt com aspas cortava a meta description no meio. A renderização é feita numa passada só, então um `{{` dentro do corpo de um post nunca vira placeholder, e um placeholder que falta no contexto interrompe o build em vez de sair em branco.{/mn}
 
 ## Arquitetura bilíngue
 

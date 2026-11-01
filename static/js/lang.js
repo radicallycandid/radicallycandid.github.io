@@ -23,7 +23,11 @@
             // The href points to the OTHER language, so save that as preference
             var currentLang = document.documentElement.lang;
             var newLang = currentLang === 'pt' ? 'en' : 'pt';
-            localStorage.setItem(STORAGE_KEY, newLang);
+            try {
+                localStorage.setItem(STORAGE_KEY, newLang);
+            } catch (e) {
+                /* storage blocked: the link still navigates, the choice is just not kept */
+            }
         });
     });
 })();

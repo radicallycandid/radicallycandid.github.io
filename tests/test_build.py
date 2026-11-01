@@ -15,23 +15,23 @@ BASE_HTML = """<!DOCTYPE html>
 <head><title>{{title}}</title>
 {{#canonical_url}}<link rel="canonical" href="{{canonical_url}}">{{/canonical_url}}
 </head>
-<body>{{content}}</body>
+<body>{{{content}}}</body>
 </html>"""
 
 POST_HTML = """<article>
 <h1>{{title}}</h1>
 <time datetime="{{published_date_iso}}">{{published_date}}</time>
-<section>{{body}}</section>
+<section>{{{body}}}</section>
 </article>"""
 
 PAGE_HTML = """<article>
 <h1>{{title}}</h1>
-<section>{{body}}</section>
+<section>{{{body}}}</section>
 </article>"""
 
 INDEX_HTML = """<section>
 <ul>{{#posts}}<li><a href="{{url}}">{{title}}</a></li>{{/posts}}</ul>
-{{about_html}}
+{{{about_html}}}
 </section>"""
 
 

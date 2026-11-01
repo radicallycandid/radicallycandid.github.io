@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import html
 import http.server
 import re
 import shutil
@@ -444,7 +445,8 @@ def render_template(template_name: str, context: dict[str, object]) -> str:
     Simple template rendering with mustache-like syntax.
 
     Supports:
-        {{variable}} - Variable substitution
+        {{variable}} - Variable substitution, HTML-escaped
+        {{{variable}}} - Variable substitution, inserted raw (for values that are HTML)
         {{#key}}...{{/key}} - Conditionals and loops
 
     Args:
@@ -481,14 +483,19 @@ def render_template(template_name: str, context: dict[str, object]) -> str:
                     return render_content(inner, ctx)
                 return ""
 
-            key = match.group(3)
+            raw_key = match.group(3)
+            key = raw_key or match.group(4)
             if key not in ctx:
                 raise BuildError(f"Template {template_name}: unknown variable '{key}'")
             value = ctx[key]
-            return str(value) if value else ""
+            text = str(value) if value else ""
+            return text if raw_key else html.escape(text, quote=True)
 
         return re.sub(
-            r"\{\{#(\w+)\}\}(.*?)\{\{/\1\}\}|\{\{(\w+)\}\}", replace, content, flags=re.DOTALL
+            r"\{\{#(\w+)\}\}(.*?)\{\{/\1\}\}|\{\{\{(\w+)\}\}\}|\{\{(\w+)\}\}",
+            replace,
+            content,
+            flags=re.DOTALL,
         )
 
     return render_content(template, context)
@@ -616,6 +623,8 @@ def _render_content(
     # Compute URLs
     other_lang_url = f"{root}{other}/{url_prefix}{output_name}"
     canonical_url = f"{SITE_URL}/{lang}/{url_prefix}{output_name}"
+    # hreflang needs absolute URLs; the visible toggle stays relative for local serving
+    other_lang_canonical_url = f"{SITE_URL}/{other}/{url_prefix}{output_name}"
 
     full_html = render_template(
         "base.html",
@@ -632,6 +641,7 @@ def _render_content(
             "lang_flag": LANG_FLAGS[other],
             "home_url": f"{root}{lang}/index.html",
             "canonical_url": canonical_url,
+            "other_lang_canonical_url": other_lang_canonical_url,
         },
     )
 
@@ -754,6 +764,7 @@ def _render_index_page(
             "lang_flag": LANG_FLAGS[other],
             "home_url": home_url,
             "canonical_url": canonical_url,
+            "other_lang_canonical_url": f"{SITE_URL}/{other}/",
         },
     )
 

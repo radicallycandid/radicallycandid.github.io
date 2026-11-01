@@ -503,6 +503,11 @@ tr:last-child td {
 
 /* Responsive adjustments for mobile */
 @media (max-width: 760px) {
+    /* The 75% desktop width leaves a phone with a narrow, tall strip */
+    .graph-embed {
+        width: 100%;
+    }
+
     /* Body padding is 8% each side; extend ::before to viewport edges */
     .site-header::before {
         left: -8vw;

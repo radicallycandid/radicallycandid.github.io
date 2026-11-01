@@ -16,13 +16,39 @@
     const STORAGE_KEY = 'theme-preference';
 
     /**
+     * Read the saved theme. Accessing localStorage throws when the browser
+     * blocks site data (Chrome with cookies blocked, some private modes),
+     * and an uncaught throw here would leave the page with no theme and no
+     * toggle. Without storage the theme follows the system and the toggle
+     * still works for the visit.
+     *
+     * @returns {string | null} The saved theme, or null.
+     */
+    function readStored() {
+        try {
+            return localStorage.getItem(STORAGE_KEY);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    /** @param {'light' | 'dark'} theme - The theme to save, if storage allows. */
+    function writeStored(theme) {
+        try {
+            localStorage.setItem(STORAGE_KEY, theme);
+        } catch (e) {
+            /* storage blocked: the choice lasts until the page is left */
+        }
+    }
+
+    /**
      * Get the user's color preference.
      * Checks localStorage first, then falls back to system preference.
      *
      * @returns {'light' | 'dark'} The preferred color theme.
      */
     function getColorPreference() {
-        const stored = localStorage.getItem(STORAGE_KEY);
+        const stored = readStored();
         if (stored) {
             return stored;
         }
@@ -35,7 +61,7 @@
      * @param {'light' | 'dark'} theme - The theme to set.
      */
     function setPreference(theme) {
-        localStorage.setItem(STORAGE_KEY, theme);
+        writeStored(theme);
         reflectPreference(theme);
     }
 
@@ -83,7 +109,7 @@
 
     // Sync with system preference changes (only if user hasn't set a preference)
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
-        if (!localStorage.getItem(STORAGE_KEY)) {
+        if (!readStored()) {
             reflectPreference(event.matches ? 'dark' : 'light');
         }
     });

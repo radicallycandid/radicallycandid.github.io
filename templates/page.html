@@ -1,13 +1,13 @@
 {{#has_toc}}
 <aside class="toc-sidebar">
-    {{toc}}
+    {{{toc}}}
 </aside>
 {{/has_toc}}
 <article{{#has_toc}} class="has-toc"{{/has_toc}}>
     <h1>{{title}}</h1>
     {{#subtitle}}<p class="subtitle">{{subtitle}}</p>{{/subtitle}}
     <section>
-        {{body}}
+        {{{body}}}
     </section>
 </article>
 {{#has_toc}}

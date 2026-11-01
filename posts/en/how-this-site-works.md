@@ -63,11 +63,11 @@ Under the hood, they're a Python-Markdown extension: an inline pattern that runs
 
 Rather than pulling in Jinja2 or Mako, the generator uses a homegrown template engine. It supports two things:
 
-**Variables**: `{{title}}` gets replaced with the value from a context dictionary.
+**Variables**: `{{title}}` gets replaced with the value from a context dictionary, HTML-escaped. `{{{body}}}`, with three braces, inserts the value as is, for the parts that are already HTML (the post body, the table of contents).
 
 **Blocks**: `{{#key}}...{{/key}}` acts as both a conditional (render this section if `key` is truthy) and a loop (if `key` is a list, render the inner content once per item).
 
-That's the entire API. Four templates define the site: `base.html` (30 lines, the site shell with header, nav, and meta tags), `post.html` (19 lines), `page.html` (15 lines), and `index.html` (20 lines). Rendering is two-pass: the content template runs first (e.g., `post.html` fills in the title, date, and body), then the result is wrapped into `base.html`.{mn}The trade-off is real: no HTML escaping, no nesting of same-tag blocks. Both are fine here because all content is author-controlled and no template actually nests blocks. Rendering is a single pass, so a `{{` inside a post body is never treated as a placeholder, and a placeholder missing from the context stops the build instead of rendering blank.{/mn}
+That's the entire API. Four templates define the site: `base.html` (31 lines, the site shell with header, nav, and meta tags), `post.html` (19 lines), `page.html` (15 lines), and `index.html` (20 lines). Rendering is two-pass: the content template runs first (e.g., `post.html` fills in the title, date, and body), then the result is wrapped into `base.html`.{mn}The trade-off is real: no nesting of same-tag blocks. That's fine here because no template actually nests blocks. Escaping is the default because an excerpt with a quote in it used to cut the meta description short. Rendering is a single pass, so a `{{` inside a post body is never treated as a placeholder, and a placeholder missing from the context stops the build instead of rendering blank.{/mn}
 
 ## Bilingual Architecture
 

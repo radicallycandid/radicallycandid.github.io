@@ -1,6 +1,6 @@
 {{#has_toc}}
 <aside class="toc-sidebar">
-    {{toc}}
+    {{{toc}}}
 </aside>
 {{/has_toc}}
 <article{{#has_toc}} class="has-toc"{{/has_toc}}>
@@ -10,7 +10,7 @@
         <time class="post-date" datetime="{{published_date_iso}}">{{published_date}}</time>
     </p>
     <section>
-        {{body}}
+        {{{body}}}
     </section>
     <p class="end-mark">■</p>
 </article>

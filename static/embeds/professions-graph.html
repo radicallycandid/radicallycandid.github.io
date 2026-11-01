@@ -246,8 +246,9 @@ const links = [
   { source: "DS", target: "BA" },
 ];
 
-const width = window.innerWidth;
-const height = window.innerHeight;
+// let, not const: the resize handler at the end updates them.
+let width = window.innerWidth;
+let height = window.innerHeight;
 
 const svg = d3.select("body").append("svg")
   .attr("width", width)
@@ -436,6 +437,25 @@ function centerGraph() {
 }
 
 setTimeout(centerGraph, 500);
+
+// Follow the frame when it changes size (window resized, phone rotated):
+// resize the SVG, move the forces' center and refit the graph.
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    svg.attr("width", width).attr("height", height);
+    simulation
+      .force("center", d3.forceCenter(width / 2, height / 2))
+      .force("x", d3.forceX(width / 2).strength(0.05))
+      .force("y", d3.forceY(height / 2).strength(0.05))
+      .alpha(0.3)
+      .restart();
+    setTimeout(centerGraph, 400);
+  }, 150);
+});
 </script>
 </body>
 </html>

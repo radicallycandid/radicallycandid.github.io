@@ -34,10 +34,29 @@ class TestRenderTemplate:
         result = render_template("test.html", {"a": None, "b": "", "c": False})
         assert result == "[][][]"
 
+    def test_values_are_html_escaped(self, mock_templates_dir: Path) -> None:
+        """{{x}} escapes &, <, > and both quotes, so text is safe in attributes."""
+        (mock_templates_dir / "test.html").write_text('<meta content="{{d}}"><p>{{d}}</p>')
+        result = render_template("test.html", {"d": """A "b" & <c> 'd'"""})
+        escaped = "A &quot;b&quot; &amp; &lt;c&gt; &#x27;d&#x27;"
+        assert result == f'<meta content="{escaped}"><p>{escaped}</p>'
+
+    def test_triple_braces_insert_raw(self, mock_templates_dir: Path) -> None:
+        """{{{x}}} inserts HTML as is."""
+        (mock_templates_dir / "test.html").write_text("<main>{{{body}}}</main>")
+        result = render_template("test.html", {"body": '<p class="x">a &amp; b</p>'})
+        assert result == '<main><p class="x">a &amp; b</p></main>'
+
+    def test_triple_braces_unknown_variable_raises(self, mock_templates_dir: Path) -> None:
+        """A raw placeholder missing from the context raises like an escaped one."""
+        (mock_templates_dir / "test.html").write_text("{{{missing}}}")
+        with pytest.raises(BuildError, match="missing"):
+            render_template("test.html", {})
+
     def test_inserted_value_not_rescanned(self, mock_templates_dir: Path) -> None:
         """A placeholder inside an inserted value stays literal."""
         (mock_templates_dir / "test.html").write_text(
-            '<main>{{content}}</main><html lang="{{lang}}">'
+            '<main>{{{content}}}</main><html lang="{{lang}}">'
         )
         result = render_template("test.html", {"content": "<code>{{lang}}</code>", "lang": "pt"})
         assert result == '<main><code>{{lang}}</code></main><html lang="pt">'
