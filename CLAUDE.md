@@ -35,7 +35,7 @@ static/css/                 tufte.css (foundation, @font-face) + custom.css (the
 static/js/                  theme.js, lang.js, toc.js
 static/embeds/              Interactive D3.js visualizations (standalone HTML)
 static/vendor/              Vendored D3 (d3-7.9.0.min.js)
-static/css/eb-garamond/     EB Garamond 400, 400 italic and 700 (woff2, ' and " redrawn straight)
+static/css/eb-garamond/     EB Garamond 400, 400 italic and 700 (woff2)
 static/css/source-code-pro/ Source Code Pro 400 (woff2)
 static/css/inter/           Inter, used by the embeds
 tests/                      pytest suite for build.py
@@ -53,7 +53,6 @@ build.py                    The entire build system
 ## Writing style
 
 - Direct, honest tone. No marketing language, no corporate jargon, no clichés.
-- Straight quotes only (`'` and `"`), never curly ones.
 - No em dashes. Use commas, periods, or parentheses instead.
 - Follow each language's own capitalization conventions (EN and PT rules differ).
 - EN and PT versions should be structurally equivalent (same paragraphs, same progression of ideas) but each must read as if natively written by an American or a Brazilian. Idiomaticity over literal accuracy.

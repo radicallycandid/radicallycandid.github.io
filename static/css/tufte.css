@@ -2,9 +2,7 @@
 
 /* EB Garamond, self-hosted from @fontsource/eb-garamond 5.3.1 (latin + latin-ext).
    size-adjust brings its x-height up to that of ET Book (0.405em to 0.417em),
-   the typeface all the sizes in these stylesheets were chosen for.
-   The latin files are modified: ' and " are redrawn as plain straight marks,
-   because the original ones lean and look like odd curly quotes. */
+   the typeface all the sizes in these stylesheets were chosen for. */
 @font-face {
     font-family: "EB Garamond";
     src: url("eb-garamond/eb-garamond-latin-ext-400-normal.woff2") format("woff2");
