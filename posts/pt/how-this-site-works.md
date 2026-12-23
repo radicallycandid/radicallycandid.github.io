@@ -86,7 +86,7 @@ O `index.html` da raiz é a própria homepage em português. Um pequeno script n
 
 ### Velocidade
 
-O site carrega dois arquivos CSS (o Tufte base, que também declara as fontes, e as customizações) e até três pequenos arquivos JavaScript (toggle de tema, preferência de idioma e, nos posts que têm, o índice de conteúdo). Sem requests externos. Sem CDN. Sem analytics.{mn}A ET Book e a Source Code Pro são hospedadas localmente em `static/css/`. As quatro variações da ET Book somam cerca de 150KB em WOFF2, e os navegadores só baixam as que a página de fato usa.{/mn}
+O site carrega dois arquivos CSS (o Tufte base, que também declara as fontes, e as customizações) e até três pequenos arquivos JavaScript (toggle de tema, preferência de idioma e, nos posts que têm, o índice de conteúdo). Sem requests externos. Sem CDN. Sem analytics.{mn}A EB Garamond e a Source Code Pro são hospedadas localmente em `static/css/`. As três variações da EB Garamond (regular, itálico e negrito) somam cerca de 75KB em WOFF2, e os navegadores só baixam as que a página de fato usa.{/mn}
 
 As páginas são HTML estático servido pelo GitHub Pages. Não tem o que ser lento.
 

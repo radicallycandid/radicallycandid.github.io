@@ -86,7 +86,7 @@ The root `index.html` is the Portuguese homepage itself. A small script in its `
 
 ### Speed
 
-The site loads two CSS files (the Tufte base, which also declares the fonts, and custom overrides) and up to three small JavaScript files (theme toggle, language preference, and the table of contents on posts that have one). No external requests. No CDN. No analytics.{mn}ET Book and Source Code Pro are self-hosted in `static/css/`. The four ET Book faces add up to about 150KB as WOFF2, and browsers only download the ones a page actually uses.{/mn}
+The site loads two CSS files (the Tufte base, which also declares the fonts, and custom overrides) and up to three small JavaScript files (theme toggle, language preference, and the table of contents on posts that have one). No external requests. No CDN. No analytics.{mn}EB Garamond and Source Code Pro are self-hosted in `static/css/`. The three EB Garamond faces (regular, italic, and bold) add up to about 75KB as WOFF2, and browsers only download the ones a page actually uses.{/mn}
 
 Pages are static HTML served from GitHub Pages. There is nothing to be slow about.
 

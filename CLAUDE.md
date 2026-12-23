@@ -35,7 +35,7 @@ static/css/                 tufte.css (foundation, @font-face) + custom.css (the
 static/js/                  theme.js, lang.js, toc.js
 static/embeds/              Interactive D3.js visualizations (standalone HTML)
 static/vendor/              Vendored D3 (d3-7.9.0.min.js)
-static/css/et-book/         ET Book typeface files (woff2 + woff)
+static/css/eb-garamond/     EB Garamond 400, 400 italic and 700 (woff2)
 static/css/source-code-pro/ Source Code Pro 400 (woff2)
 static/css/inter/           Inter, used by the embeds
 tests/                      pytest suite for build.py
@@ -63,7 +63,7 @@ build.py                    The entire build system
 - Tufte CSS: information density, minimize the superfluous, let the content speak.
 - Grayscale palette with CSS variables for light/dark mode. No accent colors.
 - Speed is non-negotiable. No unnecessary JavaScript. No external requests: fonts and D3 are self-hosted.
-- ET Book typeface for body text, Source Code Pro for code.
+- EB Garamond typeface for body text, Source Code Pro for code.
 - Interactive embeds (D3.js) should educate, not decorate. Each one should teach the reader something concrete.
 
 ## Technical patterns
