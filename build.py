@@ -135,7 +135,7 @@ DEFAULT_SERVER_PORT = 8000
 
 # Date format for display
 DATE_FORMAT_INPUT = "%Y-%m-%d"
-DATE_FORMAT_OUTPUT = "%B %d, %Y"  # e.g., "January 10, 2026"
+DATE_FORMAT_OUTPUT = "%B %Y"  # e.g., "January 2026"
 
 
 # =============================================================================
@@ -508,21 +508,23 @@ def render_template(template_name: str, context: dict[str, object]) -> str:
 
 def format_date(date_str: str, lang: str = "en") -> str:
     """
-    Format a date string to human-readable format.
+    Format a date string as month and year for display.
+
+    The day is left out on purpose; the full date stays in the datetime attribute.
 
     Args:
         date_str: Date in YYYY-MM-DD format.
         lang: Language code ("en" or "pt").
 
     Returns:
-        Formatted date string (e.g., "January 10, 2026" or "10 de janeiro de 2026").
+        Formatted date string (e.g., "January 2026" or "Janeiro de 2026").
     """
     try:
         dt = datetime.strptime(date_str, DATE_FORMAT_INPUT)
         if lang == "pt":
             month_en = dt.strftime("%B")
             month_pt = PT_MONTHS.get(month_en, month_en)
-            return f"{dt.day} de {month_pt} de {dt.year}"
+            return f"{month_pt.capitalize()} de {dt.year}"
         return dt.strftime(DATE_FORMAT_OUTPUT)
     except ValueError:
         return date_str

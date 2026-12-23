@@ -10,37 +10,36 @@ class TestFormatDate:
 
     def test_format_date_english_default(self) -> None:
         """Default language is English."""
-        assert format_date("2026-02-21") == "February 21, 2026"
+        assert format_date("2026-02-21") == "February 2026"
 
     def test_format_date_english_explicit(self) -> None:
         """Explicit English formatting."""
-        assert format_date("2026-02-21", "en") == "February 21, 2026"
+        assert format_date("2026-02-21", "en") == "February 2026"
 
     def test_format_date_english_january(self) -> None:
         """January formatting in English."""
-        assert format_date("2026-01-10") == "January 10, 2026"
+        assert format_date("2026-01-10") == "January 2026"
 
     def test_format_date_different_months_english(self) -> None:
         """Format dates with various months in English."""
-        assert format_date("2026-06-15") == "June 15, 2026"
-        assert format_date("2026-12-25") == "December 25, 2026"
+        assert format_date("2026-06-15") == "June 2026"
+        assert format_date("2026-12-25") == "December 2026"
 
     def test_format_date_portuguese(self) -> None:
-        """Portuguese date format: day de month de year."""
-        assert format_date("2026-02-21", "pt") == "21 de fevereiro de 2026"
+        """Portuguese date format: Month de year."""
+        assert format_date("2026-02-21", "pt") == "Fevereiro de 2026"
 
     def test_format_date_portuguese_january(self) -> None:
         """Portuguese January."""
-        assert format_date("2026-01-10", "pt") == "10 de janeiro de 2026"
+        assert format_date("2026-01-10", "pt") == "Janeiro de 2026"
 
     def test_format_date_portuguese_december(self) -> None:
         """Portuguese December."""
-        assert format_date("2026-12-25", "pt") == "25 de dezembro de 2026"
+        assert format_date("2026-12-25", "pt") == "Dezembro de 2026"
 
     def test_format_date_portuguese_march(self) -> None:
         """Portuguese March (with cedilla)."""
-        result = format_date("2026-03-15", "pt")
-        assert "março" in result
+        assert format_date("2026-03-15", "pt") == "Março de 2026"
 
     def test_format_date_invalid_returns_original(self) -> None:
         """Invalid date returns original regardless of language."""

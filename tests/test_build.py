@@ -229,7 +229,7 @@ class TestBuildIndex:
             {
                 "title": "Post One",
                 "published_date": "2026-01-15",
-                "published_date_formatted": "January 15, 2026",
+                "published_date_formatted": "January 2026",
                 "excerpt": "First post.",
                 "url": "posts/post-one.html",
                 "draft": False,
@@ -246,7 +246,7 @@ class TestBuildIndex:
             {
                 "title": "Older",
                 "published_date": "2026-01-01",
-                "published_date_formatted": "January 1, 2026",
+                "published_date_formatted": "January 2026",
                 "excerpt": "",
                 "url": "posts/older.html",
                 "draft": False,
@@ -254,7 +254,7 @@ class TestBuildIndex:
             {
                 "title": "Newer",
                 "published_date": "2026-02-01",
-                "published_date_formatted": "February 1, 2026",
+                "published_date_formatted": "February 2026",
                 "excerpt": "",
                 "url": "posts/newer.html",
                 "draft": False,
