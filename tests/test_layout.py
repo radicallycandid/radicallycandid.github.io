@@ -63,7 +63,7 @@ const [base, widths] = process.argv.slice(1).filter(a => a !== '--');
       return {
         textRight: Math.max(...[...document.querySelectorAll('article section > p')].map(p => box(p)[1])),
         notes: [...document.querySelectorAll('.sidenote, .marginnote')].map(box),
-        blocks: [...document.querySelectorAll('article section > ul, article hr, .graph-embed, .end-mark')]
+        blocks: [...document.querySelectorAll('article > h1, article section > h2, article section > ul, article hr, .graph-embed, .end-mark')]
           .map(el => [el.className || el.tagName, box(el)[1]]),
         postOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
@@ -79,7 +79,7 @@ const [base, widths] = process.argv.slice(1).filter(a => a !== '--');
 LONG = "A sentence long enough to wrap across the text column several times over. " * 6
 
 LAYOUT_POST = f"""---
-title: Layout
+title: A Post Title Long Enough to Run Past the Text Column on Any Laptop Screen
 date: 2026-01-01
 excerpt: Sidenotes and margin notes.
 ---
@@ -89,6 +89,8 @@ excerpt: Sidenotes and margin notes.
 {LONG}{{mn}}A margin note, also long enough to wrap onto a few lines.{{/mn}}
 
 {LONG}
+
+## A section heading long enough to run past the text column on a laptop screen
 
 - A list item that is long enough to wrap onto a second line of the column.
 - Another item.
@@ -173,8 +175,8 @@ def test_sidenotes_fit_beside_the_text(measures: list[dict[str, Any]], index: in
 
 @pytest.mark.parametrize("index", range(len(WIDTHS)), ids=[str(w) for w in WIDTHS])
 def test_blocks_stay_in_the_text_column(measures: list[dict[str, Any]], index: int) -> None:
-    """Lists, rules, embeds and the end mark don't run into the notes' margin."""
+    """Headings, lists, rules, embeds and the end mark don't run into the notes' margin."""
     m = measures[index]
-    assert len(m["blocks"]) == 4, m
+    assert len(m["blocks"]) == 6, m
     for name, right in m["blocks"]:
         assert right <= m["textRight"] + 3, (name, m)  # the embed adds a 1px border

@@ -187,6 +187,28 @@ section > ul {
     -webkit-padding-start: 5%;
 }
 
+/* Headings above the phone layout: smaller than Tufte's 3.2/2.2rem and held to
+   the text column, so a long title wraps instead of running over the margin */
+@media (min-width: 761px) {
+    h1 {
+        font-size: 2.7rem;
+        line-height: 1.1;
+    }
+
+    h2 {
+        font-size: 2rem;
+        line-height: 1.1;
+    }
+
+    article > h1,
+    section > h2,
+    section > h3,
+    p.subtitle {
+        max-width: 75%;
+        text-wrap: balance;
+    }
+}
+
 blockquote p,
 blockquote footer {
     width: 75%;
@@ -531,6 +553,10 @@ tr:last-child td {
         width: 58%;
     }
 
+    article > h1,
+    section > h2,
+    section > h3,
+    p.subtitle,
     figure {
         max-width: 58%;
     }
